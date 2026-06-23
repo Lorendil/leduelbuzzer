@@ -1,0 +1,21 @@
+<div class="container p-3">
+  <div class="mb-4">
+    <p-button routerLink="/" label="Retour au buzzer" />
+  </div>
+  <h2>Liste des sons</h2>
+  <div class="grid">
+    @for (sound of soundNames; track sound) {
+      <div class="flex justify-content-between align-items-center col-2 contour-bloc">
+        <span>{{ sound | uppercase }}</span>
+
+        <p-button
+          icon="pi pi-play"
+          [rounded]="true"
+          [text]="true"
+          severity="success"
+          (onClick)="onSoundTest(sound)"
+        />
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,11 @@
+.contour-bloc
+{
+  border-radius: 10px;
+  border: solid black;
+  background-color: #0f1521;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+  margin-right: 10px;
+  margin-bottom: 5px;
+}

@@ -41,7 +41,7 @@ public class BuzzerController {
         return joueurs;
     }
     @MessageMapping("/updatePlayer")
-    @SendTo("/topic/players") // <-- changer ici
+    @SendTo("/topic/players")
     public ArrayList<PlayerInfo> updatePlayer(PlayerInfo updatedPlayer) {
         joueurs = joueurs.stream()
                 .map(p -> {
