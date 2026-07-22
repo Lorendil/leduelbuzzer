@@ -7,22 +7,24 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { TableModule } from 'primeng/table';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { PlayerInfo, BuzzerService } from '../../services/buzzer.service';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
 @Component({
   selector: 'app-buzzer',
   standalone: true,
-  imports: [    
+  imports: [
     CommonModule,
     FormsModule,
     ButtonModule,
     PasswordModule,
     CheckboxModule,
     TableModule,
-    SelectButtonModule,],
+    SelectButtonModule,
+    ProgressSpinnerModule,
+  ],
   templateUrl: './buzzer.html',
-  styleUrl: './buzzer.css'
+  styleUrl: './buzzer.css',
 })
 export class Buzzer {
-
   password: string = '';
   playerName: string = '';
   joined: boolean = false;
@@ -32,6 +34,7 @@ export class Buzzer {
   winner: string | null = null;
   volume: number = 0.5;
   listenToReset: boolean = true;
+  isConnected = false;
 
   private resetSound: HTMLAudioElement = new Audio('sounds/Reset.wav');
   private sounds: { [key: string]: HTMLAudioElement } = {};
@@ -42,6 +45,17 @@ export class Buzzer {
     // --- Écoute les joueurs ---
     this.buzzerService.onPlayers((msg: PlayerInfo[]) => {
       this.players = msg.map((p) => ({ ...p })); // nouvelle référence pour Angular
+    });
+
+  
+    this.buzzerService.connected$.subscribe((connected) => {
+      this.isConnected = connected;
+
+      if (connected) {
+        console.log('La websocket est connectée ! pouet');
+      } else {
+        console.log('Connexion perdue...');
+      }
     });
 
     // --- Écoute le reset ---

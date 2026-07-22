@@ -19,7 +19,7 @@
     </div>
   </div>
 
-  <div class="grid contenu gap-5">
+  <div *ngIf="isConnected" class="grid contenu gap-5">
     <!-- Partie joueurs -->
     <div *ngIf="!isAdmin" class="col-12 sm:col-6 lg:col-7 contour-bloc">
       <div class="joueur">
@@ -150,13 +150,25 @@
               (click)="reset()"
             ></button>
           </div>
-          <br>
+          <br />
           <div>
             <label for="listenReset">Activer le son du Reset</label>
-            <p-checkbox [(ngModel)]="listenToReset" [binary]="true" name="listenReset" class="ml-2"/>
+            <p-checkbox
+              [(ngModel)]="listenToReset"
+              [binary]="true"
+              name="listenReset"
+              class="ml-2"
+            />
           </div>
         </div>
       </div>
     </div>
+  </div>
+  <div
+    *ngIf="!isConnected"
+    class="flex flex-column justify-content-center align-items-center gap-4"
+  >
+    <p>Connexion au serveur en cours...</p>
+    <p-progress-spinner ariaLabel="loading"></p-progress-spinner>
   </div>
 </div>

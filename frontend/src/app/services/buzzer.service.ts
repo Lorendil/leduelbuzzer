@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import { ConfigService } from '../core/services/config/config.service';
+import { BehaviorSubject } from 'rxjs';
 
 // Définition du type correspondant à ton DTO Java
 export interface PlayerInfo {
@@ -14,24 +15,37 @@ export interface PlayerInfo {
 export class BuzzerService {
   private client: Client;
   private connected = false;
+  
+  private connectedSubject = new BehaviorSubject<boolean>(false);
+  connected$ = this.connectedSubject.asObservable();
   private pendingSubscriptions: (() => void)[] = [];
 
   constructor(private configService: ConfigService) {
-
     const wsUrl = `${this.configService.get('apiUrl')}/ws`;
 
     this.client = new Client({
       webSocketFactory: () => new SockJS(wsUrl),
       reconnectDelay: 5000,
+
       onConnect: () => {
         console.log('✅ WebSocket connecté !');
+
         this.connected = true;
-        this.pendingSubscriptions.forEach((fn) => fn());
+        this.connectedSubject.next(true);
+
+        this.pendingSubscriptions.forEach(fn => fn());
         this.pendingSubscriptions = [];
       },
-      onStompError: (frame) => {
-        console.error('❌ STOMP error:', frame);
+
+      onDisconnect: () => {
+        this.connected = false;
+        this.connectedSubject.next(false);
       },
+
+      onWebSocketClose: () => {
+        this.connected = false;
+        this.connectedSubject.next(false);
+      }
     });
 
     this.client.activate();
