@@ -15,7 +15,7 @@ export interface PlayerInfo {
 export class BuzzerService {
   private client: Client;
   private connected = false;
-  
+
   private connectedSubject = new BehaviorSubject<boolean>(false);
   connected$ = this.connectedSubject.asObservable();
   private pendingSubscriptions: (() => void)[] = [];
@@ -25,7 +25,12 @@ export class BuzzerService {
 
     this.client = new Client({
       webSocketFactory: () => new SockJS(wsUrl),
+
       reconnectDelay: 5000,
+
+      // Heartbeat STOMP
+      heartbeatIncoming: 10000,
+      heartbeatOutgoing: 10000,
 
       onConnect: () => {
         console.log('✅ WebSocket connecté !');
@@ -33,19 +38,32 @@ export class BuzzerService {
         this.connected = true;
         this.connectedSubject.next(true);
 
-        this.pendingSubscriptions.forEach(fn => fn());
+        // Réabonner toutes les souscriptions
+        this.pendingSubscriptions.forEach((fn) => fn());
         this.pendingSubscriptions = [];
       },
 
       onDisconnect: () => {
+        console.log('WebSocket déconnecté');
+
         this.connected = false;
         this.connectedSubject.next(false);
       },
 
       onWebSocketClose: () => {
+        console.log('WebSocket fermée');
+
         this.connected = false;
         this.connectedSubject.next(false);
-      }
+      },
+
+      onStompError: (frame) => {
+        console.error('❌ Erreur STOMP :', frame);
+      },
+
+      debug: (message) => {
+        console.log('[STOMP]', message);
+      },
     });
 
     this.client.activate();

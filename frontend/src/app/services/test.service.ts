@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root' // service global
 })
 export class TestService {
-  private apiUrl = 'http://localhost:8080/hello'; // ton backend Spring Boot
+  private apiUrl = 'http://localhost:8080/hello'; 
 
   constructor(private http: HttpClient) {}
 
